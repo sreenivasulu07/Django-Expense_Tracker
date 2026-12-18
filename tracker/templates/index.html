@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css" integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
 </head>
 <body>
@@ -18,33 +19,43 @@
         />
         <div class="balance-container">
           <h2>Your Balance</h2>
-          <h2 id="balance" class="balance">$0.00</h2>
+          <h2 id="balance" class="balance">${{current_balance.balance}}</h2>
         </div>
       </div>
       <div class="inc-exp-container">
         <div>
           <h4>Income</h4>
-          <p id="money-plus" class="money plus">+$0.00</p>
+          <p id="money-plus" class="money plus">+${{income}}</p>
         </div>
         <div>
           <h4>Expenses</h4>
-          <p id="money-minus" class="money minus">-$0.00</p>
+          <p id="money-minus" class="money minus">-${{expense}}</p>
         </div>
       </div>
       <h3>History</h3>
-      <ul id="list" class="list"></ul>
+      <ul id="list" class="list">
+      {% for transaction in transactions %}
+        <li class="{% if transaction.expense_type == 'CREDIT' %}plus{% else %}minus{% endif %}">
+          {{ transaction.description }} <span>${{ transaction.amount }}</span>
+          <a class="delete-btn" href="{% url 'remove_transaction' transaction.id %}">
+            <i class="fas fa-trash"></i>
+          </a>
+        </li>
+      {% endfor %}
+      </ul>
       <h3>Add new transaction</h3>
-      <form id="form">
+      <form id="form" method="POST">
+        {% csrf_token %}
         <div class="form-control">
           <label for="text">Description</label>
-          <input type="text" id="text" placeholder="Enter description..." />
+          <input type="text" id="text" name = 'description' placeholder="Enter description..." />
         </div>
         <div class="form-control">
           <label for="amount"
             >Amount <br />
             <small>(-100 = expense, 100 = income)</small></label
           >
-          <input type="number" id="amount" placeholder="Enter amount..." />
+          <input type="number" id="amount" name = 'amount' placeholder="Enter amount..." />
         </div>
         <button class="btn">Add transaction</button>
       </form>
