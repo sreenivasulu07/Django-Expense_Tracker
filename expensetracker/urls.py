@@ -25,7 +25,7 @@ from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 urlpatterns = [
     #include the urls from the tracker app
     path('', include('tracker.urls')),
-    path('admin/', admin.site.urls),
+    path('admin-site/', admin.site.urls),
 ]
 
 if settings.DEBUG:

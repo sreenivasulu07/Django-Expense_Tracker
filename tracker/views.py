@@ -1,10 +1,70 @@
 from django.db import transaction
 from django.shortcuts import render, redirect
-
+from django.contrib.auth.models import User
 from .models import Current_balance, ExpenseHistory
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+
+#import messages framework to display success or error messages to the user.
+from django.contrib import messages
 
 # Create your views here.
 
+def login_view(request):
+
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+
+        user = User.objects.filter(username=username)
+
+        if not user.exists():
+            messages.error(request, 'User does not exist.')
+            return redirect('/login/')  # Redirect back to the login page if the user does not exist
+
+        # Check if the password is correct
+        user = authenticate(username=username, password=password)
+        if not user:
+            messages.error(request, 'Invalid username or password.')
+            return redirect('/login/')  # Redirect back to the login page if the credentials are invalid
+
+        login(request, user)  # Log the user in
+        return redirect('/')  # Redirect to the index page after successful login
+
+    return render(request, 'login.html')
+
+def register_view(request):
+
+    if request.method == 'POST':
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user  = User.objects.filter(username=username)
+
+        if user.exists():
+            messages.error(request, 'User already exists.')
+            return redirect('/register/')  # Redirect back to the registration page if the user already exists
+
+        user = User.objects.create(username=username,
+                                    first_name=first_name, 
+                                    last_name=last_name)
+
+        user.set_password(password)
+        user.save()
+        
+        messages.success(request, 'User created successfully.')
+        return redirect('/login/')  # Redirect to the login page after successful registration
+
+    return render(request, 'register.html')
+
+def logout_view(request):
+    logout(request)
+    return redirect('/login/')  # Redirect to the login page after logout
+
+@login_required(login_url="login")
 def index(request):
 
     if request.method == 'POST':
@@ -18,6 +78,10 @@ def index(request):
         current_balance, _ = Current_balance.objects.get_or_create(id=1)
 
         expence_type = 'CREDIT' if float(amount) > 0 else 'DEBIT'
+
+        if float(amount) == 0:
+            messages.error(request, 'Amount cannot be zero.')
+            return redirect('/')
 
         # print(f"Description: {description}, Amount: {amount}, Expense Type: {expence_type}")
         expence_history = ExpenseHistory.objects.create(
@@ -46,7 +110,7 @@ def index(request):
 
     return render(request, 'index.html', context)
 
-
+@login_required(login_url="login")
 def remove_transaction(request, transaction_id):
     transaction_history = ExpenseHistory.objects.get(id=transaction_id)
 

@@ -24,8 +24,9 @@ SECRET_KEY = 'django-insecure-fu-er3k*#8ia@na#ga@pkm*6f^jnulrdb50d(p6f*)1_mhvwdt
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+# DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -48,6 +49,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'expensetracker.middleware.RequestLoggingMiddleWare.RequestLoggingMiddleware'
 ]
 
 ROOT_URLCONF = 'expensetracker.urls'

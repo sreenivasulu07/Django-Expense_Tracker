@@ -5,6 +5,10 @@ from django.db import models
 class Current_balance(models.Model):
     balance = models.FloatField(default=0.0)
 
+
+    def __str__(self):
+        return f"Current Balance: {self.balance}"
+
 class ExpenseHistory(models.Model):
     balance = models.ForeignKey(Current_balance, on_delete=models.CASCADE)
 
