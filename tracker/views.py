@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from .models import Current_balance, ExpenseHistory
+from .models import Current_balance, ExpenseHistory, Contact
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
@@ -9,6 +9,18 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
 # Create your views here.
+
+def contact(request):
+    if request.method == 'POST':
+        name = request.POST.get('contact')
+        Contact.objects.create(name = name)
+        return redirect('/contact/')
+
+
+    context = {'contacts': Contact.objects.all()}    
+    
+    return render(request, 'contact.html', context)
+
 
 def login_view(request):
 
